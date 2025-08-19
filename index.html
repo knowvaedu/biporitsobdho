@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>বিপরীত শব্দ কুইজ (৫০ প্রশ্ন)</title>
+  <style>
+    :root{
+      --brand:#2563eb; /* blue-600 */
+      --ok:#16a34a;    /* green-600 */
+      --bad:#dc2626;   /* red-600 */
+      --muted:#6b7280; /* gray-500 */
+      --bg:#0b1020;    /* deep slate */
+      --card:#111827;  /* gray-900 */
+      --ink:#e5e7eb;   /* gray-200 */
+      --ink-dim:#cbd5e1; /* slate-300 */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Noto Sans Bengali,Noto Sans Bengali UI,Helvetica,Arial,"SolaimanLipi","Kalpurush",sans-serif;
+      background:radial-gradient(1000px 600px at 20% -10%, #1f2937, transparent),
+                 radial-gradient(800px 500px at 120% 20%, #0e7490, transparent),
+                 var(--bg);
+      color:var(--ink);
+      line-height:1.6;
+    }
+    .wrap{max-width:980px;margin:0 auto;padding:24px}
+    header{
+      position:sticky;top:0;z-index:50;
+      backdrop-filter:saturate(1.5) blur(6px);
+      background:linear-gradient(to bottom, rgba(17,24,39,.9), rgba(17,24,39,.6));
+      border-bottom:1px solid rgba(148,163,184,.25);
+    }
+    .bar{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 24px}
+    .title{font-size:clamp(18px,2.8vw,28px);font-weight:700}
+    .meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:#0b1220;border:1px solid rgba(99,102,241,.35);font-size:14px;color:var(--ink-dim)}
+    .timer{font-variant-numeric:tabular-nums;letter-spacing:.5px;font-weight:700;color:white}
+    .progress{height:8px;background:#0f172a;border-radius:999px;overflow:hidden;border:1px solid rgba(148,163,184,.25)}
+    .progress>span{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#06b6d4);width:0%}
+
+    .quiz{display:grid;gap:16px;margin-top:18px}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.005));
+      border:1px solid rgba(148,163,184,.2);
+      border-radius:18px; padding:16px;
+      box-shadow:0 10px 30px rgba(0,0,0,.25);
+    }
+    .q-head{display:flex;gap:10px;align-items:flex-start}
+    .q-no{flex:0 0 auto; width:36px;height:36px;display:grid;place-items:center;border-radius:9px;background:#0b1220;border:1px solid rgba(148,163,184,.25);font-weight:700}
+    .q-text{font-size:18px;font-weight:600}
+
+    .opts{margin-top:10px;display:grid;gap:8px}
+    .opt{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;border:1px solid rgba(148,163,184,.25);background:#0b1220}
+    .opt input{margin-top:3px}
+    .opt label{cursor:pointer;display:block}
+
+    .opt.correct{border-color:rgba(22,163,74,.7);background:rgba(22,163,74,.08)}
+    .opt.incorrect{border-color:rgba(220,38,38,.7);background:rgba(220,38,38,.08)}
+    .opt.correct .badge{background:var(--ok)}
+    .opt.incorrect .badge{background:var(--bad)}
+
+    .badge{flex:0 0 auto;min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;color:white;font-size:12px}
+
+    .actions{position:sticky;bottom:0;z-index:40;margin-top:14px;background:linear-gradient(to top, rgba(17,24,39,.95), rgba(17,24,39,.65)); padding:12px 0}
+    .btns{display:flex;gap:10px;flex-wrap:wrap}
+    button{appearance:none;border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer}
+    .primary{background:linear-gradient(90deg,var(--brand),#06b6d4);color:white}
+    .ghost{background:transparent;border:1px solid rgba(148,163,184,.35);color:var(--ink)}
+
+    .result{display:none;margin-top:12px;padding:14px;border-radius:14px;border:1px dashed rgba(148,163,184,.35);background:#0b1220}
+    .result strong{font-variant-numeric:tabular-nums}
+
+    @media (min-width:720px){
+      .quiz{grid-template-columns:1fr 1fr}
+      .card{padding:18px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar wrap">
+      <div class="title">বিপরীত শব্দ কুইজ <span style="opacity:.7;font-size:.8em">(৫০ প্রশ্ন)</span></div>
+      <div class="meta">
+        <div class="pill"><span style="opacity:.8">সময়:</span> <span class="timer" id="timer">25:00</span></div>
+        <div class="pill"><span id="answered">0</span>/<span id="total">0</span> উত্তর</div>
+      </div>
+    </div>
+    <div class="wrap" style="padding-top:0;padding-bottom:12px">
+      <div class="progress"><span id="progress"></span></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="quiz" class="quiz"></section>
+
+    <div class="actions">
+      <div class="wrap">
+        <div class="btns">
+          <button id="submitBtn" class="primary">জমা দিন (Submit)</button>
+          <button id="resetBtn" class="ghost">পুনরায় শুরু করুন</button>
+        </div>
+        <div id="result" class="result"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+  // --- Data ----------------------------
+  /**
+   * Each question: { q: string, opts: [string,string,string,string], ans: 0..3 }
+   */
+  const QUESTIONS = [
+    { q:"'অগ্রজ'-এর বিপরীত শব্দ কোনটি?", opts:["অনুজ", "কনিষ্ঠ", "অগ্র", "পশ্চাৎ"], ans:0 },
+    { q:"'অর্বাচীন'-এর বিপরীত শব্দ কোনটি?", opts:["প্রাচীন", "নবীণ", "অর্গান", "প্রাচীনতম"], ans:0 },
+    { q:"'অর্পণ'-এর বিপরীত শব্দ কী?", opts:["গ্রহণ", "বিসর্জন", "প্রদান", "ত্যাগ"], ans:0 },
+    { q:"'অসীম' শব্দের বিপরীত শব্দ কোনটি?", opts:["সসীম", "সীমিত", "অতিসীমা", "সীমাহীন"], ans:0 },
+    { q:"'আবির্ভাব' শব্দের বিপরীত শব্দ কোনটি?", opts:["তিরোভাব", "অন্তর্ধান", "প্রস্থান", "বিলুপ্তি"], ans:0 },
+    { q:"'আকর্ষণ' শব্দের বিপরীত শব্দ কোনটি?", opts:["বিকর্ষণ", "আকর্ষণহীন", "প্রতিরোধ", "প্রস্থান"], ans:0 },
+    { q:"'আদান'-এর বিপরীত শব্দ কী?", opts:["প্রদান", "গ্রহণ", "বর্জন", "বিয়োগ"], ans:0 },
+    { q:"'আশা'-এর বিপরীত শব্দ কোনটি?", opts:["নিরাশা", "হতাশা", "অনাবিল", "আশাহীন"], ans:0 },
+    { q:"'আসামি'-এর বিপরীত শব্দ কী?", opts:["ফরিয়াদী", "বাদী", "দোষী", "নিরপরাধী"], ans:0 },
+    { q:"'উদ্যম'-এর বিপরীত শব্দ কোনটি?", opts:["বিরাম", "বিরতি", "আলস্য", "বিশ্রাম"], ans:2 },
+    { q:"'ঐহিক'-এর বিপরীত শব্দ কোনটি?", opts:["পারত্রিক", "বৈশ্বিক", "সামাজিক", "ইহলৌকিক"], ans:0 },
+    { q:"'ঐশ্বর্য'-এর বিপরীত শব্দ কোনটি?", opts:["দারিদ্র্য", "অভাব", "নিঃস্ব", "দুঃখ"], ans:0 },
+    { q:"'ঋজু'-এর বিপরীত শব্দ কোনটি?", opts:["বক্র", "সোজা", "সরল", "বাকা"], ans:0 },
+    { q:"'উদয়'-এর বিপরীত শব্দ কোনটি?", opts:["অস্ত", "উত্থান", "আবির্ভাব", "বিলুপ্তি"], ans:0 },
+    { q:"'গৃহী'-এর বিপরীত শব্দ কোনটি?", opts:["সন্ন্যাসী", "গৃহহীন", "বৈরাগী", "উদাসী"], ans:0 },
+    { q:"'গুরু'-এর বিপরীত শব্দ কোনটি?", opts:["লঘু", "হালকা", "ছোট", "শিষ্য"], ans:0 },
+    { q:"'কুটিল'-এর বিপরীত শব্দ কী?", opts:["সরল", "সোজা", "বক্র", "বক্ররেখা"], ans:0 },
+    { q:"'কৃতঘ্ন'-এর বিপরীত শব্দ কোনটি?", opts:["কৃতজ্ঞ", "অকৃতঘ্ন", "অকৃতজ্ঞ", "অকৃত"], ans:0 },
+    { q:"'কৃপণ'-এর বিপরীত শব্দ কোনটি?", opts:["বদান্য", "উদার", "অপচয়ী", "ব্যয়শীল"], ans:0 },
+    { q:"'জঙ্গম'-এর বিপরীত শব্দ কোনটি?", opts:["স্থাবর", "গতিশীল", "চলন্ত", "স্থিতিশীল"], ans:0 },
+    { q:"'জটিল'-এর বিপরীত শব্দ কোনটি?", opts:["সরল", "কঠিন", "সহজ", "সহজলভ্য"], ans:0 },
+    { q:"'জমা'-এর বিপরীত শব্দ কোনটি?", opts:["খরচ", "ঋণ", "ব্যয়", "লভ্যাংশ"], ans:0 },
+    { q:"'তীব্র'-এর বিপরীত শব্দ কোনটি?", opts:["মৃদু", "হালকা", "ধীরে", "কোমল"], ans:0 },
+    { q:"'নশ্বর'-এর বিপরীত শব্দ কোনটি?", opts:["অবিনশ্বর", "শাশ্বত", "চিরন্তন", "চিরস্থায়ী"], ans:0 },
+    { q:"'নির্মল'-এর বিপরীত শব্দ কোনটি?", opts:["পঙ্কিল", "মলিন", "আবিল", "নোংরা"], ans:0 },
+    { q:"'নীরস'-এর বিপরীত শব্দ কোনটি?", opts:["সরস", "নিরস", "নীরসহীন", "সরসতা"], ans:0 },
+    { q:"'প্রশংসা'-এর বিপরীত শব্দ কোনটি?", opts:["নিন্দা", "তিরস্কার", "অপমান", "গঞ্জনা"], ans:0 },
+    { q:"'প্রাচীন'-এর বিপরীত শব্দ কোনটি?", opts:["অর্বাচীন", "নবীন", "পুরনো", "নতুন"], ans:0 },
+    { q:"'প্রসারণ'-এর বিপরীত শব্দ কোনটি?", opts:["আকুঞ্চন", "সংকোচন", "প্রসারণহীন", "সংকীর্ণ"], ans:1 },
+    { q:"'পুণ্য'-এর বিপরীত শব্দ কোনটি?", opts:["পাপ", "পাপী", "অপুণ্য", "দোষ"], ans:0 },
+    { q:"'বরখাস্ত'-এর বিপরীত শব্দ কোনটি?", opts:["বহাল", "নিয়োগ", "বরখাস্তহীন", "বরখাস্তপ্রাপ্ত"], ans:0 },
+    { q:"'বিরক্ত'-এর বিপরীত শব্দ কোনটি?", opts:["অনুরক্ত", "খুশি", "আনন্দিত", "প্রিয়"], ans:0 },
+    { q:"'বিরল'-এর বিপরীত শব্দ কোনটি?", opts:["বহুল", "ঘন", "জনবহুল", "বিরলতা"], ans:0 },
+    { q:"'মুক্ত'-এর বিপরীত শব্দ কোনটি?", opts:["বন্দি", "স্বাধীন", "উন্মুক্ত", "মুক্তি"], ans:0 },
+    { q:"'মৌখিক'-এর বিপরীত শব্দ কোনটি?", opts:["লিখিত", "অমৌখিক", "মৌখিকহীন", "লিখিতভাবে"], ans:0 },
+    { q:"'যশ'-এর বিপরীত শব্দ কোনটি?", opts:["অপযশ", "কলঙ্ক", "অখ্যাতি", "দুর্ভাগ্য"], ans:0 },
+    { q:"'যুদ্ধ'-এর বিপরীত শব্দ কোনটি?", opts:["শান্তি", "যুদ্ধহীন", "যুদ্ধবিরতি", "সন্ধি"], ans:0 },
+    { q:"'রোগী'-এর বিপরীত শব্দ কোনটি?", opts:["নিরোগ", "স্বাস্থ্যবান", "সুস্থ", "রোগহীন"], ans:0 },
+    { q:"'লঘু'-এর বিপরীত শব্দ কোনটি?", opts:["গুরু", "ভারী", "বড়", "দীর্ঘ"], ans:0 },
+    { q:"'লাজুক'-এর বিপরীত শব্দ কোনটি?", opts:["নির্লজ্জ", "লাজহীন", "লাজুকহীন", "নির্লজ্জতা"], ans:0 },
+    { q:"'সঞ্চয়'-এর বিপরীত শব্দ কোনটি?", opts:["অপচয়", "সঞ্চয়হীন", "সঞ্চয়প্রাপ্ত", "জমা"], ans:0 },
+    { q:"'সংকোচন'-এর বিপরীত শব্দ কোনটি?", opts:["প্রসারণ", "সংকুচিত", "প্রসারণহীন", "সংক্ষিপ্ত"], ans:0 },
+    { q:"'সরল'-এর বিপরীত শব্দ কোনটি?", opts:["জটিল", "সোজা", "সরলতা", "সহজ"], ans:0 },
+    { q:"'স্বকীয়'-এর বিপরীত শব্দ কোনটি?", opts:["পরকীয়", "নিজস্ব", "স্বয়ং", "স্বকীয়তা"], ans:0 },
+    { q:"'হর্ষ'-এর বিপরীত শব্দ কোনটি?", opts:["বিষাদ", "আনন্দ", "সুখ", "হর্ষহীন"], ans:0 },
+    { q:"'ক্ষতি'-এর বিপরীত শব্দ কোনটি?", opts:["লাভ", "ফায়দা", "ক্ষতিহীন", "লাভবান"], ans:0 },
+    { q:"'স্থাবর'-এর বিপরীত শব্দ কোনটি?", opts:["জঙ্গম", "স্থিতিশীল", "অচল", "স্থাবরহীন"], ans:0 },
+    { q:"'সৌম্য'-এর বিপরীত শব্দ কোনটি?", opts:["উগ্র", "শান্ত", "মৃদু", "নম্র"], ans:0 },
+    { q:"'প্রশান্ত'-এর বিপরীত শব্দ কোনটি?", opts:["অশান্ত", "প্রশান্তহীন", "অস্থির", "শান্ত"], ans:0 },
+    { q:"'শীতল'-এর বিপরীত শব্দ কোনটি?", opts:["উষ্ণ", "ঠান্ডা", "উত্তপ্ত", "শীতলহীন"], ans:0 }
+  ];
+
+  // --- Render --------------------------
+  const quizEl = document.getElementById('quiz');
+  const totalEl = document.getElementById('total');
+  const ansCountEl = document.getElementById('answered');
+  const progressEl = document.getElementById('progress');
+  const resultEl = document.getElementById('result');
+
+  totalEl.textContent = QUESTIONS.length;
+
+  const answers = new Array(QUESTIONS.length).fill(null);
+
+  function render(){
+    const frag = document.createDocumentFragment();
+    QUESTIONS.forEach((item,idx)=>{
+      const card = document.createElement('article');
+      card.className = 'card';
+
+      const head = document.createElement('div');
+      head.className = 'q-head';
+      head.innerHTML = `<div class="q-no">${idx+1}</div><div class="q-text">${item.q}</div>`;
+      card.appendChild(head);
+
+      const opts = document.createElement('div');
+      opts.className = 'opts';
+
+      const letters = ['ক','খ','গ','ঘ'];
+      item.opts.forEach((txt,optIdx)=>{
+        const opt = document.createElement('div');
+        opt.className = 'opt';
+
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'q'+idx;
+        input.id = `q${idx}o${optIdx}`;
+        input.value = optIdx;
+        input.addEventListener('change', ()=>{
+          answers[idx] = optIdx;
+          updateAnswered();
+        });
+
+        const badge = document.createElement('div');
+        badge.className = 'badge';
+        badge.textContent = letters[optIdx];
+
+        const label = document.createElement('label');
+        label.setAttribute('for', input.id);
+        label.textContent = `${txt}`;
+
+        opt.appendChild(input);
+        opt.appendChild(badge);
+        opt.appendChild(label);
+        opts.appendChild(opt);
+      });
+
+      card.appendChild(opts);
+      frag.appendChild(card);
+    });
+    quizEl.appendChild(frag);
+  }
+
+  function updateAnswered(){
+    const count = answers.filter(v => v !== null).length;
+    ansCountEl.textContent = count;
+    const pct = Math.round((count/QUESTIONS.length)*100);
+    progressEl.style.width = pct + '%';
+  }
+
+  render();
+
+  // --- Timer ---------------------------
+  let remaining = 25*60; // seconds
+  const timerEl = document.getElementById('timer');
+  const int = setInterval(()=>{
+    remaining--;
+    if(remaining < 0){ remaining = 0; }
+    timerEl.textContent = fmtTime(remaining);
+    if(remaining === 0){
+      clearInterval(int);
+      grade();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+  }, 1000);
+
+  function fmtTime(s){
+    const m = Math.floor(s/60);
+    const ss = s%60;
+    return String(m).padStart(2,'0')+":"+String(ss).padStart(2,'0');
+  }
+
+  // --- Grading -------------------------
+  const submitBtn = document.getElementById('submitBtn');
+  const resetBtn  = document.getElementById('resetBtn');
+
+  submitBtn.addEventListener('click', ()=>{
+    grade();
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  resetBtn.addEventListener('click', ()=>{ window.location.reload(); });
+
+  function grade(){
+    // prevent re-grade visuals stacking
+    submitBtn.disabled = true;
+
+    let score = 0;
+    const cards = [...document.querySelectorAll('.card')];
+    cards.forEach((card, idx)=>{
+      const right = QUESTIONS[idx].ans;
+      const optDivs = card.querySelectorAll('.opt');
+      optDivs.forEach((div,i)=>{
+        div.classList.remove('correct','incorrect');
+        const input = div.querySelector('input');
+        input.disabled = true;
+        if(i === right) div.classList.add('correct');
+      });
+      const chosen = Number(answers[idx]);
+      if(chosen === right){ score++; }
+      else if(!Number.isNaN(chosen)){
+        // mark only the chosen wrong one as incorrect
+        optDivs[chosen]?.classList.add('incorrect');
+      }
+    });
+
+    const pct = Math.round((score/QUESTIONS.length)*100);
+    resultEl.style.display = 'block';
+    resultEl.innerHTML = `✅ আপনার স্কোর: <strong>${score}</strong>/<strong>${QUESTIONS.length}</strong> — <strong>${pct}%</strong><br><span style="color:var(--ink-dim)">সবুজ = সঠিক উত্তর, লাল = আপনার ভুল নির্বাচন</span>`;
+  }
+  </script>
+</body>
+</html>
